@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./css/reset.css">
+    <link rel="stylesheet" href="./css/weather.css">
+    <title>#6. Weather App</title>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // data
+        const weatherData = {
+            "hanoi": { city: "Hà Nội", temp: 28, weather: "Nắng", humidity: 65 },
+            "hcm": { city: "TP.HCM", temp: 32, weather: "Có mây", humidity: 78 },
+            "danang": { city: "Đà Nẵng", temp: 30, weather: "Mưa nhẹ", humidity: 82 }
+        };
+
+        // Trạng thái và emoji
+        const iconWeather = (status) => ({
+            "Nắng": "☀️",
+            "Có mây": "⛅️",
+            "Mưa nhẹ": "🌦️",
+            "Mưa": "🌧️",
+            "Âm u": "☁️",
+        }[status] || "🌤️");
+
+        //helper
+        const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+        const randDelta5 =  () => Math.floor(Math.random() * 11) - 5;
+
+        function WeatherApp() {
+            // State thành phố 
+            const [cityKey, setCityKey] = useState("hanoi");
+            const [data, setData] = useState(weatherData);
+
+            //Lấy object
+            const current = data[cityKey];
+
+            // Đổi thành phố 
+            const handleChangeCity = (e) => setCityKey(e.target.value);
+
+            // Làm mới
+            const refresh = () => {
+                setData(prev => {
+                    const next = {...prev};
+                    const item = {...next[cityKey]};
+                    item.temp = clamp(item.temp + randDelta5(), 5, 45); // 5..45 °C
+                    item.humidity = clamp(item.humidity + randDelta5(), 0, 100); //Độ ẩm
+                    next[cityKey] = item;
+                    return next;
+                });
+            };
+
+             return (
+                <div className="card weather">
+                    <h1 className="title">#6. Weather App</h1>
+
+                    <div className="controls">
+                        <label>
+                        Chọn thành phố:&nbsp;
+                        <select value={cityKey} onChange={handleChangeCity}>
+                            <option value="hanoi">Hà Nội</option>
+                            <option value="hcm">TP.HCM</option>
+                            <option value="danang">Đà Nẵng</option>
+                        </select>
+                        </label>
+                        <button className="btn primary" onClick={refresh}>Làm mới</button>
+                    </div>
+
+                    <div className="panel">
+                        <div className="icon" aria-hidden="true">{iconWeather(current.weather)}</div>
+                        <div className="meta">
+                        <div className="line"><span className="label">Thành phố:</span> <b>{current.city}</b></div>
+                        <div className="line"><span className="label">Nhiệt độ:</span> <b>{current.temp}°C</b></div>
+                        <div className="line"><span className="label">Thời tiết:</span> <b>{current.weather}</b></div>
+                        <div className="line"><span className="label">Độ ẩm:</span> <b>{current.humidity}%</b></div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.querySelector('#root'));
+        root.render(<WeatherApp />)
+        </script>
+</body>
+</html>

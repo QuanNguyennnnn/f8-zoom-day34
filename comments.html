@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./css/reset.css">
+    <link rel="stylesheet" href="./css/comments.css">
+    <title>#5. Comments System App</title>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const avatarUrl = (name) => `https://ui-avatars.com/api/?name=${encodeURIComponent(name || "U")}&background=random&color=fff`;
+
+        const fakeTime = () => {
+            const time = Math.random();
+            if (time < 0.33) return `${Math.floor(Math.random()*50)+1} phút trước`;
+            if (time < 0.66) return `${Math.floor(Math.random()*50)+1} giờ trước`;
+            return `${Math.floor(Math.random()*6)+1} ngày trước`
+        };
+
+        function CommentsApp() {
+            //State 
+            const [comments, setComments] = useState([]);
+            const [loading, setLoading] = useState(true);
+            const [error, setError] = useState('');
+
+            //State của form nhập
+            const [name, setName] = useState('');
+            const [email, setEmail] = useState('');
+            const [body, setBody] = useState('');
+
+            //Gọi API
+            useEffect(() => {
+                async function fetchComments() {
+                    try {
+                        setLoading(true);
+                        setError('');
+                        const res = await fetch("https://jsonplaceholder.typicode.com/comments?postId=1")
+                        if(!res.ok) throw new Error("HTTP " + res.status);
+                        const data = await res.json();
+                        const withTime = data.map(c => ({...c, time: fakeTime()}));
+                        setComments(withTime);
+                    } catch(err) {
+                        setError(err.message || "Có lỗi xảy ra")
+                    } finally {
+                        setLoading(false);
+                    }
+                }
+                fetchComments();
+            }, []);
+
+            //Submit Form thêm comments mới lên đầu danh sách
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                const trimmedName = name.trim();
+                const trimmedEmail = email.trim();
+                const trimmedBody = body.trim();
+                if (!trimmedName || !trimmedEmail || !trimmedBody) return;
+
+                const newComment = {
+                    id: "local-" + Date.now(),
+                    name: trimmedName,
+                    email: trimmedEmail,
+                    body: trimmedBody,
+                    time: "Vừa xong",
+                };
+
+                setComments(prev => [newComment, ...prev]); // thêm lên đầu
+                setName(""); setEmail(""); setBody(""); //reset form
+            };
+
+            if (loading) return <div className="card"><p className="loading">Đang tải…</p></div>;
+            if (error) return <div className="card"><p className="error">Lỗi: {error}</p></div>;
+
+            return (
+                <div className="card">
+                    <h1 className="title">#5. Comment System</h1>
+
+                    {/* Form thêm comment */}
+                    <form className="cmt-form" onSubmit={handleSubmit}>
+                        <input
+                        className="input"
+                        placeholder="Tên của bạn"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        />
+                        <input
+                        className="input"
+                        placeholder="Email của bạn"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        type="email"
+                        />
+                        <textarea
+                        className="input textarea"
+                        placeholder="Nội dung bình luận…"
+                        rows="3"
+                        value={body}
+                        onChange={(e) => setBody(e.target.value)}
+                        />
+                        <button className="btn primary" type="submit" disabled={!name.trim() || !email.trim() || !body.trim()}>
+                        Gửi bình luận
+                        </button>
+                    </form>
+
+                    {/* Danh sách comment */}
+                    <ul className="cmt-list">
+                        {comments.map(c => (
+                        <li key={c.id} className="cmt-item">
+                            <img className="avatar" src={avatarUrl(c.name)} alt={c.name} />
+                            <div className="content">
+                            <div className="row">
+                                <strong className="name">{c.name}</strong>
+                                <span className="dot">•</span>
+                                <span className="email">{c.email}</span>
+                                <span className="time">{c.time}</span>
+                            </div>
+                            <p className="body">{c.body}</p>
+                            </div>
+                        </li>
+                        ))}
+                    </ul>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.querySelector('#root'));
+        root.render(<CommentsApp />);
+    </script>
+</body>
+</html>

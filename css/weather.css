@@ -1,0 +1,50 @@
+/* Khu điều khiển */
+.weather .controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.weather select {
+  padding: 8px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+}
+
+body {
+  background: linear-gradient(135deg, #89f7fe, #66a6ff);
+}
+
+
+/* Nút cơ bản */
+.btn {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn.primary {
+  background: var(--primary-color);
+  color: #fff;
+  border-color: var(--primary-color);
+}
+
+/* Khung hiển thị thời tiết */
+.weather .panel {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 16px;
+  border: 1px solid #eee;
+  border-radius: 14px;
+  background: #fff;
+}
+.weather .icon {
+  font-size: 64px;
+  line-height: 1;
+}
+.weather .meta .line { margin: 4px 0; }
+.weather .label { color: var(--secondary-color); margin-right: 6px; }

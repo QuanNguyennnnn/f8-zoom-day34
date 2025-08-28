@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./css/reset.css">
+    <link rel="stylesheet" href="./css/products.css">
+    <title>#4. Product List</title>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function ProductsApp() {
+            const [posts, setPosts] = useState([]);
+            const [loading, setLoading] = useState(true);
+            const [error, setError] = useState('');
+            const [selectedPost, setSelectedPost] = useState(null);
+
+            useEffect(() => {
+                async function fetchPosts() {
+                    try {
+                        setLoading(true);
+                        setError('');
+                        
+                        const res = await fetch('https://jsonplaceholder.typicode.com/posts?_limit=12');
+                        if(!res.ok) throw new Error('Lỗi HTTP' + res.status );
+                        const data = await res.json();
+                        setPosts(data);
+                    } catch (err) {
+                        setError(err.message || 'Có lỗi xảy ra')
+                    } finally {
+                        setLoading(false);
+                    }
+                }
+                fetchPosts();
+            }, []);
+            //Loading
+            if(loading) return <div className="card"><p>Đang tải...</p></div>;
+            //Lỗi
+            if(error) return <div className="card"><p className="error">Lỗi: {error}</p></div>;
+
+            //Hàm cắt body
+            const truncate = (text) => {
+                return text.length > 100 ? text.slice(0, 100) + "..." : text;
+            }
+
+            return (
+                 <div className="card">
+                    <h1 className="title">#4. Product List</h1>
+                    <div className="grid">
+                        {posts.map(post => (
+                        <div className="post" key={post.id}>
+                            <h3>#{post.id} - {post.title.charAt(0).toUpperCase() + post.title.slice(1)}</h3>
+                            <p>{truncate(post.body)}</p>
+                            <button className="btn" onClick={() => setSelectedPost(post)}>Xem chi tiết</button>
+                        </div>
+                        ))}
+                    </div>
+
+                    {/* Modal xem chi tiết */}
+                    {selectedPost && (
+                        <div className="modal" onClick={() => setSelectedPost(null)}>
+                        <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                            <h2>#{selectedPost.id} - {selectedPost.title}</h2>
+                            <p>{selectedPost.body}</p>
+                            <button className="btn" onClick={() => setSelectedPost(null)}>Đóng</button>
+                        </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+        const root = ReactDOM.createRoot(document.querySelector('#root'));
+        root.render(<ProductsApp />)
+    </script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./css/reset.css">
+    <link rel="stylesheet" href="./css/todo.css">
+    <title>Todo-List</title>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useMemo, useEffect } = React;
+        let uniqId = 0; // id tăng dần cho mỗi task mới
+
+        function TodoApp() {
+        // 1 State
+        const [inputValue, setInputValue] = useState('');
+        const [todos, setTodos] = useState([]);
+
+        //Bổ sung lưu task vào LocalStorage
+        useEffect (() => {
+            const storedTodos = JSON.parse(localStorage.getItem("todos")) || [];
+            setTodos (storedTodos);
+
+            if (storedTodos.length > 0 ){
+                uniqId = storedTodos[storedTodos.length - 1].id; //cập nhật uniqId để không bị trùng id khi thêm task mới
+            }
+        }, []);
+        // Mỗi khi todos thay đổi thì sẽ lưu vào localStorage
+        useEffect (() => {
+            localStorage.setItem("todos", JSON.stringify(todos));
+        }, [todos]);
+
+        // 2 Handlers
+        const handleInputChange = (e) => setInputValue(e.target.value);
+
+        const handleSubmit = (e) => {
+            e.preventDefault();                 // chặn reload form
+            const text = inputValue.trim();
+            if (!text) return;                  // bỏ qua chuỗi rỗng / toàn space
+            setTodos(prev => [...prev, { id: ++uniqId, text, completed: false }]); // dùng callback để luôn đúng
+            setInputValue('');                  // reset ô input
+        };
+
+        const handleToggle = (id) => {
+            setTodos(prev =>
+            prev.map(t => t.id === id ? { ...t, completed: !t.completed } : t)
+            );
+        };
+
+        const handleDelete = (id) => {
+            setTodos(prev => prev.filter(t => t.id !== id));
+        };
+
+        // 3 Tính thống kê (ghi nhớ bằng useMemo)
+        const stats = useMemo(() => {
+            const total = todos.length;
+            const done  = todos.filter(t => t.completed).length;
+            const left  = total - done;
+            return { total, done, left };
+        }, [todos]);
+
+        // 4 JSX
+        return (
+            <div className="card todo">
+            <h1 className="title">#2. Todo List App</h1>
+
+            {/* Form thêm task mới: Enter hoặc bấm "Thêm" đều được */}
+            <form className="todo-form" onSubmit={handleSubmit}>
+                <input
+                className="todo-input"
+                value={inputValue}
+                onChange={handleInputChange}
+                placeholder="Nhập task mới..."
+                aria-label="Nhập task mới"
+                />
+                <button className="btn primary" type="submit" disabled={!inputValue.trim()}>
+                Thêm
+                </button>
+            </form>
+
+            {/* Danh sách + Trạng thái rỗng */}
+            {todos.length === 0 ? (
+                <p className="empty">Chưa có task nào. Hãy thêm task đầu tiên!</p>
+            ) : (
+                <>
+                <ul className="todo-list">
+                    {todos.map(item => (
+                    <li key={item.id} className="todo-item">
+                        <label className="todo-check">
+                        <input
+                            type="checkbox"
+                            checked={item.completed}
+                            onChange={() => handleToggle(item.id)}
+                        />
+                        <span className={`todo-text ${item.completed ? 'done' : ''}`}>
+                            {item.text}
+                        </span>
+                        </label>
+                        <button className="btn danger" onClick={() => handleDelete(item.id)}>
+                        Xóa
+                        </button>
+                    </li>
+                    ))}
+                </ul>
+
+                {/* Thống kê */}
+                <div className="stats">
+                    <span>Tổng: <b>{stats.total}</b> task(s)</span>
+                    <span>Hoàn thành: <b>{stats.done}</b> task(s)</span>
+                    <span>Còn lại: <b>{stats.left}</b> task(s)</span>
+                </div>
+                </>
+            )}
+            </div>
+        );
+        }
+
+        const root = ReactDOM.createRoot(document.querySelector('#root'));
+        root.render(<TodoApp />);
+    </script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./css/reset.css">
+    <link rel="stylesheet" href="./css/counter.css">
+    <title>Document</title>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function CounterApp() {
+            //State đếm mặc định bằng 0
+            const [count, setCount] = useState(0);
+
+            //Chạy 1 lần khi component đếm
+            useEffect(() => {
+                document.title = 'Counter App' //tiêu đề 
+            }, []); //depedency
+
+            //Tính class và trạng thái hiển thị
+            const colorClass = count > 0 ? 'positive' : count < 0 ? 'negative' : 'zero';
+            const statusText = count > 0 ? 'Dương' : count < 0 ? 'Âm' : 'Bằng không';
+
+            //Handle nút
+            const increase = () => setCount((c) => c + 1);
+            const decrease = () => setCount((c) => c - 1);
+            const reset = () => setCount(0);
+
+            //Giao diện 
+            return (
+                <div className="card">
+                    <h1 className="title">#1. Counter App</h1>
+                    <p className="desc">
+                        Bấm các nút để tăng/giảm/reset. Màu chữ thay đổi theo giá trị &amp; hiển thị trạng thái theo yêu cầu.
+                    </p>
+
+                    <div className={`counter-box ${colorClass}`}>{count}</div>
+
+                    {/* Trạng thái */}
+                    <div className="status">Trạng thái: <span className={colorClass}>{statusText}</span></div>
+
+                    {/* Nút điều khiển */}
+                    <div className="row">
+                        <button className="primary" onClick={increase}>Tăng (+1)</button>
+                        <button onClick={decrease}>Giảm (-1)</button>
+                        <button className="danger" onClick={reset} disabled={count === 0}>Reset (0)</button>
+                    </div>
+                </div>     
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.querySelector('#root'))
+        root.render(<CounterApp/>)
+    </script>
+
+</body>
+</html>
